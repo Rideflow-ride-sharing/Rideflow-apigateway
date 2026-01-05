@@ -1,81 +1,215 @@
-import { Controller, Get, Post, Body, Put, Param, Delete, UseGuards } from '@nestjs/common';
-import { UserService } from './user.service';
+import { Controller, Get, Post, Body, Put, Param, Delete, UseGuards, Request } from '@nestjs/common';
+import { IamClientService } from '../../common/events/event-publisher.service';
 import { LoggerService } from '../../common/logger/logger.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { commands } from '../../common/constants/commands';
+import { ErrorMessages } from '../../common/constants';
+import {
+  RegisterUserDto,
+  DriverSignupDto,
+  LoginDto,
+  UpdateUserDto,
+  UserIdParamDto,
+} from './dto';
 
 @Controller('users')
 export class UserController {
   constructor(
-    private readonly userService: UserService,
+    private readonly iamClient: IamClientService,
     private readonly logger: LoggerService,
   ) {}
 
-  @Post()
-  async create(@Body() createUserDto: any) {
-
-    this.logger.log('Creating user', 'API Gateway - create');
-
-    return this.userService.create(createUserDto);
-  }
-
-  @Get()
+  @Get('profile')
   @UseGuards(JwtAuthGuard)
-  async findAll() {
+  async getProfile(@Request() req: any) {
+    try {
 
-    this.logger.log('Finding all users', 'API Gateway - findAll');
+      this.logger.log(
+        `Getting user profile with userId: ${req.user.userId}`,
+        'API Gateway - getProfile',
+      );
 
-    return this.userService.findAll();
+      const response = await this.iamClient.sendCommand(commands.GET_USER, { id: req.user.userId });
+
+      this.logger.log(
+        `User profile fetched successfully: ${req.user.userId}`,
+        'API Gateway - getProfile',
+      );
+
+      return response;
+    } catch (error) {
+      this.logger.error(
+        `Error in getting user profile: ${JSON.stringify(error)}`,
+        'API Gateway - getProfile',
+      );
+
+      throw error;
+    }
   }
 
   @Get(':id')
   @UseGuards(JwtAuthGuard)
-  async findOne(@Param('id') id: string) {
+  async findOne(@Param() params: UserIdParamDto) {
+    try {
 
-    this.logger.log(`Finding user with id: ${id}`, 'API Gateway - findOne');
+      this.logger.log(
+        `Finding user with id: ${params.id}`,
+        'API Gateway - findOne',
+      );
 
-    return this.userService.findOne(id);
+      const response = await this.iamClient.sendCommand(commands.GET_USER, { id: params.id });
+
+      this.logger.log(
+        `User fetched successfully: ${params.id}`,
+        'API Gateway - findOne',
+      );
+
+      return response;
+    } catch (error) {
+      this.logger.error(
+        `Error in finding user: ${JSON.stringify(error)}`,
+        'API Gateway - findOne',
+      );
+
+      throw error;
+    }
   }
 
   @Put(':id')
   @UseGuards(JwtAuthGuard)
-  async update(@Param('id') id: string, @Body() updateUserDto: any) {
+  async update(@Param() params: UserIdParamDto, @Body() updateUserDto: UpdateUserDto) {
+    try {
 
-    this.logger.log(`Updating user with id: ${id}`, 'API Gateway - update');
+      this.logger.log(
+        `Updating user with id: ${params.id}, payload: ${JSON.stringify(updateUserDto)}`,
+        'API Gateway - update',
+      );
 
-    return this.userService.update(id, updateUserDto);
+      const response = await this.iamClient.sendCommand(commands.UPDATE_USER, { id: params.id, ...updateUserDto });
+
+      this.logger.log(
+        `User updated successfully: ${params.id}`,
+        'API Gateway - update',
+      );
+
+      return response;
+    } catch (error) {
+      this.logger.error(
+        `Error in updating user: ${JSON.stringify(error)}`,
+        'API Gateway - update',
+      );
+
+      throw error;
+    }
   }
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard)
-  async remove(@Param('id') id: string) {
+  async remove(@Param() params: UserIdParamDto) {
+    try {
 
-    this.logger.log(`Deleting user with id: ${id}`, 'API Gateway - remove');
+      this.logger.log(
+        `Deleting user with id: ${params.id}`,
+        'API Gateway - remove',
+      );
 
-    return this.userService.remove(id);
+      const response = await this.iamClient.sendCommand(commands.DELETE_USER, { id: params.id });
+
+      this.logger.log(
+        `User deleted successfully: ${params.id}`,
+        'API Gateway - remove',
+      );
+
+      return response;
+    } catch (error) {
+      this.logger.error(
+        `Error in deleting user: ${JSON.stringify(error)}`,
+        'API Gateway - remove',
+      );
+
+      throw error;
+    }
   }
 
   @Post('register')
-  async register(@Body() registerDto: any) {
+  async register(@Body() registerDto: RegisterUserDto) {
+    try {
 
-    this.logger.log('User registration request', 'API Gateway - register');
+      this.logger.log(
+        `User registration request: ${JSON.stringify({ ...registerDto, password: '***' })}`,
+        'API Gateway - register',
+      );
 
-    return this.userService.register(registerDto);
+      const response = await this.iamClient.sendCommand(commands.REGISTER_USER, registerDto);
+
+      this.logger.log(
+        `User registered successfully: ${registerDto.email}`,
+        'API Gateway - register',
+      );
+
+      return response;
+    } catch (error) {
+      this.logger.error(
+        `Error in user registration: ${JSON.stringify(error)}`,
+        'API Gateway - register',
+      );
+
+      throw error;
+    }
   }
 
   @Post('driver/signup')
-  async driverSignup(@Body() signupDto: any) {
+  async driverSignup(@Body() signupDto: DriverSignupDto) {
+    try {
 
-    this.logger.log('Driver signup request', 'API Gateway - driverSignup');
+      this.logger.log(
+        `Driver signup request: ${JSON.stringify({ ...signupDto, password: '***' })}`,
+        'API Gateway - driverSignup',
+      );
 
-    return this.userService.driverSignup(signupDto);
+      const response = await this.iamClient.sendCommand(commands.DRIVER_SIGNUP, signupDto);
+
+      this.logger.log(
+        `Driver registered successfully: ${signupDto.email}`,
+        'API Gateway - driverSignup',
+      );
+
+      return response;
+    } catch (error) {
+      this.logger.error(
+        `Error in driver signup: ${JSON.stringify(error)}`,
+        'API Gateway - driverSignup',
+      );
+
+      throw error;
+    }
   }
 
   @Post('login')
-  async login(@Body() loginDto: any) {
+  async login(@Body() loginDto: LoginDto) {
+    try {
 
-    this.logger.log('User login request', 'API Gateway - login');
+      this.logger.log(
+        `User login request: ${JSON.stringify({ email: loginDto.email, password: '***' })}`,
+        'API Gateway - login',
+      );
 
-    return this.userService.login(loginDto);
+      const response = await this.iamClient.sendCommand(commands.LOGIN, loginDto);
+
+      this.logger.log(
+        `User logged in successfully: ${loginDto.email}`,
+        'API Gateway - login',
+      );
+
+      return response;
+    } catch (error) {
+      this.logger.error(
+        `Error in user login: ${JSON.stringify(error)}`,
+        'API Gateway - login',
+      );
+
+      throw error;
+    }
   }
 }
 

@@ -33,6 +33,8 @@ export const ErrorMessages = {
   TOKEN_NOT_FOUND: 'Authentication token not found',
   INVALID_TOKEN: 'Invalid authentication token',
   UNAUTHORIZED: 'Unauthorized access',
+  EMAIL_ALREADY_EXISTS: 'Email already exists',
+  PHONE_ALREADY_EXISTS: 'Phone number already exists',
   // Add more error messages as needed
 };
 
