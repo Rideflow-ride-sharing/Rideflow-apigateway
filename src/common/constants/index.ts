@@ -18,6 +18,11 @@ export const Service = {
 export const Queue = {
   IAM: 'iam_queue',
   API_GATEWAY: 'api_gateway_queue',
+  DRIVER_SERVICE: 'driver_service_queue',
+  GEO_SERVICE: 'geo_service_queue',
+  MATCHING_SERVICE: 'matching_service_queue',
+  TRIP_SERVICE: 'trip_service_queue',
+  PAYMENT_SERVICE: 'payment_service_queue',
 };
 
 export const ErrorMessages = {

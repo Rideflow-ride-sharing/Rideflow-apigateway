@@ -4,6 +4,11 @@ import { JwtModule } from '@nestjs/jwt';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UserModule } from './modules/user/user.module';
+import { DriverModule } from './modules/driver/driver.module';
+import { GeoModule } from './modules/geo/geo.module';
+import { MatchingModule } from './modules/matching/matching.module';
+import { TripModule } from './modules/trip/trip.module';
+import { PaymentModule } from './modules/payment/payment.module';
 import { LoggerService } from './common/logger/logger.service';
 
 @Module({
@@ -27,6 +32,11 @@ import { LoggerService } from './common/logger/logger.service';
       inject: [ConfigService],
     }),
     UserModule,
+    DriverModule,
+    GeoModule,
+    MatchingModule,
+    TripModule,
+    PaymentModule,
   ],
   controllers: [AppController],
   providers: [AppService, LoggerService],
