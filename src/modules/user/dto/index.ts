@@ -1,6 +1,6 @@
-export * from './register-user.dto';
-export * from './driver-signup.dto';
+export * from './registerUser.dto';
+export * from './driverSignup.dto';
 export * from './login.dto';
-export * from './update-user.dto';
+export * from './updateUser.dto';
 export * from './params.dto';
 

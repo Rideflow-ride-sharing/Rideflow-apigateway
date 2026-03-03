@@ -1,5 +1,5 @@
 import { Controller, Post, Body, UseGuards } from '@nestjs/common';
-import { GeoClientService } from '../../common/events/geo-client.service';
+import { GeoClientService } from '../../common/events/geoClient.service';
 import { LoggerService } from '../../common/logger/logger.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { commands } from '../../common/constants/commands';
@@ -72,6 +72,7 @@ export class GeoController {
     }
   }
 }
+
 
 
 

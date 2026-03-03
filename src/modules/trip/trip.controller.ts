@@ -1,10 +1,14 @@
 import { Controller, Post, Body, UseGuards } from '@nestjs/common';
-import { TripClientService } from '../../common/events/trip-client.service';
+import { Throttle } from '@nestjs/throttler';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiHeader } from '@nestjs/swagger';
+import { TripClientService } from '../../common/events/tripClient.service';
 import { LoggerService } from '../../common/logger/logger.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { commands } from '../../common/constants/commands';
 import { CreateTripDto, StartTripDto, EndTripDto, CancelTripDto } from './dto';
 
+@ApiTags('Trips')
+@ApiBearerAuth('JWT-auth')
 @Controller('trips')
 export class TripController {
   constructor(
@@ -14,6 +18,13 @@ export class TripController {
 
   @Post('create')
   @UseGuards(JwtAuthGuard)
+  @Throttle({ strict: { limit: 5, ttl: 60000 } })
+  @ApiOperation({ summary: 'Create trip', description: 'Creates a new trip and assigns it to a driver' })
+  @ApiResponse({ status: 200, description: 'Trip created successfully' })
+  @ApiResponse({ status: 400, description: 'Invalid request data' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 409, description: 'Trip already exists or driver has active trip' })
+  @ApiHeader({ name: 'idempotency-key', required: true, description: 'Idempotency key for request deduplication' })
   async createTrip(@Body() createTripDto: CreateTripDto) {
     try {
 
@@ -132,6 +143,7 @@ export class TripController {
     }
   }
 }
+
 
 
 

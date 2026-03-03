@@ -15,7 +15,7 @@ import { Queue } from '../constants';
 import { lastValueFrom } from 'rxjs';
 
 @Injectable()
-export class TripClientService implements OnModuleDestroy {
+export class MatchingClientService implements OnModuleDestroy {
   private client: ClientProxy;
 
   constructor(private readonly logger: LoggerService) {
@@ -23,7 +23,7 @@ export class TripClientService implements OnModuleDestroy {
       transport: Transport.RMQ,
       options: {
         urls: [process.env.RABBITMQ_URL || 'amqp://localhost:5672'],
-        queue: Queue.TRIP_SERVICE,
+        queue: Queue.MATCHING_SERVICE,
         queueOptions: {
           durable: false,
         },
@@ -49,7 +49,7 @@ export class TripClientService implements OnModuleDestroy {
         'API Gateway - sendCommand',
       );
 
-      // Handle RpcException from Trip Service microservice
+      // Handle RpcException from Matching Service microservice
       if (error.message && typeof error.message === 'object') {
         const rpcError = error.message;
         const statusCode = rpcError.statusCode || HttpStatus.INTERNAL_SERVER_ERROR;
@@ -83,6 +83,5 @@ export class TripClientService implements OnModuleDestroy {
     await this.client.close();
   }
 }
-
 
 

@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { IamClientService } from './event-publisher.service';
-import { DriverClientService } from './driver-client.service';
-import { GeoClientService } from './geo-client.service';
-import { MatchingClientService } from './matching-client.service';
-import { TripClientService } from './trip-client.service';
-import { PaymentClientService } from './payment-client.service';
+import { DriverClientService } from './driverClient.service';
+import { GeoClientService } from './geoClient.service';
+import { MatchingClientService } from './matchingClient.service';
+import { TripClientService } from './tripClient.service';
+import { PaymentClientService } from './paymentClient.service';
 import { LoggerService } from '../logger/logger.service';
 
 @Module({

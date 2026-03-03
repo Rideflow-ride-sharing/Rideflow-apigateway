@@ -1,9 +1,9 @@
 import { IsString, IsNotEmpty, IsNumber, Min, Max } from 'class-validator';
 
-export class RequestMatchDto {
+export class UpdateLocationDto {
   @IsString()
   @IsNotEmpty()
-  rideRequestId: string;
+  driverId: string;
 
   @IsNumber()
   @Min(-90)
@@ -14,11 +14,6 @@ export class RequestMatchDto {
   @Min(-180)
   @Max(180)
   longitude: number;
-
-  @IsNumber()
-  @Min(0.001)
-  radiusInMeters: number;
 }
-
 
 

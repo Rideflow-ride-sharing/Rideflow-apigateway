@@ -1,10 +1,9 @@
 import { IsString, IsNotEmpty } from 'class-validator';
 
-export class FinalizeMatchDto {
+export class CancelTripDto {
   @IsString()
   @IsNotEmpty()
-  matchingId: string;
+  tripId: string;
 }
-
 
 

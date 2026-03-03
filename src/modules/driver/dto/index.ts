@@ -1,8 +1,9 @@
-export * from './go-online.dto';
-export * from './go-offline.dto';
-export * from './assign-trip.dto';
-export * from './release-trip.dto';
-export * from './driver-id-param.dto';
+export * from './goOnline.dto';
+export * from './goOffline.dto';
+export * from './assignTrip.dto';
+export * from './releaseTrip.dto';
+export * from './driverIdParam.dto';
+
 
 
 

@@ -1,5 +1,6 @@
-export * from './update-location.dto';
-export * from './find-nearby.dto';
+export * from './updateLocation.dto';
+export * from './findNearby.dto';
+
 
 
 

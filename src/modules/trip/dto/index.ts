@@ -1,7 +1,8 @@
-export * from './create-trip.dto';
-export * from './start-trip.dto';
-export * from './end-trip.dto';
-export * from './cancel-trip.dto';
+export * from './createTrip.dto';
+export * from './startTrip.dto';
+export * from './endTrip.dto';
+export * from './cancelTrip.dto';
+
 
 
 

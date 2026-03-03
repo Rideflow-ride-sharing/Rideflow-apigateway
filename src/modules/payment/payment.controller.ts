@@ -1,10 +1,14 @@
 import { Controller, Post, Body, UseGuards } from '@nestjs/common';
-import { PaymentClientService } from '../../common/events/payment-client.service';
+import { Throttle } from '@nestjs/throttler';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiHeader } from '@nestjs/swagger';
+import { PaymentClientService } from '../../common/events/paymentClient.service';
 import { LoggerService } from '../../common/logger/logger.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { commands } from '../../common/constants/commands';
 import { CalculateFareDto, InitiatePaymentDto, CompletePaymentDto } from './dto';
 
+@ApiTags('Payments')
+@ApiBearerAuth('JWT-auth')
 @Controller('payments')
 export class PaymentController {
   constructor(
@@ -44,6 +48,13 @@ export class PaymentController {
 
   @Post('initiate')
   @UseGuards(JwtAuthGuard)
+  @Throttle({ strict: { limit: 5, ttl: 60000 } })
+  @ApiOperation({ summary: 'Initiate payment', description: 'Initiates a payment for a completed trip' })
+  @ApiResponse({ status: 200, description: 'Payment initiated successfully' })
+  @ApiResponse({ status: 400, description: 'Invalid request data' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 409, description: 'Payment already exists' })
+  @ApiHeader({ name: 'idempotency-key', required: true, description: 'Idempotency key for request deduplication' })
   async initiatePayment(@Body() initiatePaymentDto: InitiatePaymentDto) {
     try {
 
@@ -102,6 +113,7 @@ export class PaymentController {
     }
   }
 }
+
 
 
 

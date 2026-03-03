@@ -1,6 +1,7 @@
-export * from './request-match.dto';
-export * from './driver-response.dto';
-export * from './finalize-match.dto';
+export * from './requestMatch.dto';
+export * from './driverResponse.dto';
+export * from './finalizeMatch.dto';
+
 
 
 

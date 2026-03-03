@@ -1,15 +1,9 @@
 import { IsString, IsNotEmpty } from 'class-validator';
 
-export class GoOnlineDto {
+export class GoOfflineDto {
   @IsString()
   @IsNotEmpty()
   driverId: string;
-
-  @IsString()
-  @IsNotEmpty()
-  vehicleType: string;
 }
-
-
 
 

@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsNumber, Min } from 'class-validator';
+import { IsString, IsNotEmpty, IsNumber, Min, IsIn } from 'class-validator';
 
 export class CalculateFareDto {
   @IsString()
@@ -31,6 +31,7 @@ export class CalculateFareDto {
 
   @IsString()
   @IsNotEmpty()
+  @IsIn(['SEDAN', 'SUV', 'HATCHBACK', 'BIKE', 'AUTO'], { message: 'Vehicle type must be one of: SEDAN, SUV, HATCHBACK, BIKE, AUTO' })
   vehicleType: string;
 
   @IsNumber()
@@ -41,4 +42,5 @@ export class CalculateFareDto {
   @Min(0)
   demand: number;
 }
+
 

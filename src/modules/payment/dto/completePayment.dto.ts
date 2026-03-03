@@ -1,15 +1,9 @@
 import { IsString, IsNotEmpty } from 'class-validator';
 
-export class AssignTripDto {
-  @IsString()
-  @IsNotEmpty()
-  driverId: string;
-
+export class CompletePaymentDto {
   @IsString()
   @IsNotEmpty()
   tripId: string;
 }
-
-
 
 

@@ -1,5 +1,7 @@
 import { Controller, Post, Get, Body, Param, UseGuards } from '@nestjs/common';
-import { DriverClientService } from '../../common/events/driver-client.service';
+import { Throttle } from '@nestjs/throttler';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiHeader } from '@nestjs/swagger';
+import { DriverClientService } from '../../common/events/driverClient.service';
 import { LoggerService } from '../../common/logger/logger.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { commands } from '../../common/constants/commands';
@@ -11,6 +13,8 @@ import {
   DriverIdParamDto,
 } from './dto';
 
+@ApiTags('Drivers')
+@ApiBearerAuth('JWT-auth')
 @Controller('drivers')
 export class DriverController {
   constructor(
@@ -20,6 +24,13 @@ export class DriverController {
 
   @Post('go-online')
   @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @ApiOperation({ summary: 'Driver goes online', description: 'Marks a driver as online and available for trips' })
+  @ApiResponse({ status: 200, description: 'Driver successfully went online' })
+  @ApiResponse({ status: 400, description: 'Invalid request data' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 409, description: 'Driver is already online' })
+  @ApiHeader({ name: 'idempotency-key', required: false, description: 'Idempotency key for request deduplication' })
   async goOnline(@Body() goOnlineDto: GoOnlineDto) {
     try {
 
@@ -50,6 +61,12 @@ export class DriverController {
 
   @Post('go-offline')
   @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @ApiOperation({ summary: 'Driver goes offline', description: 'Marks a driver as offline' })
+  @ApiResponse({ status: 200, description: 'Driver successfully went offline' })
+  @ApiResponse({ status: 400, description: 'Invalid request or driver is on a trip' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiHeader({ name: 'idempotency-key', required: false, description: 'Idempotency key for request deduplication' })
   async goOffline(@Body() goOfflineDto: GoOfflineDto) {
     try {
 
@@ -80,6 +97,11 @@ export class DriverController {
 
   @Get(':driverId/status')
   @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
+  @ApiOperation({ summary: 'Get driver status', description: 'Retrieves the current status of a driver' })
+  @ApiResponse({ status: 200, description: 'Driver status retrieved successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Driver not found' })
   async getStatus(@Param() params: DriverIdParamDto) {
     try {
 
@@ -112,6 +134,13 @@ export class DriverController {
 
   @Post('assign-trip')
   @UseGuards(JwtAuthGuard)
+  @Throttle({ strict: { limit: 5, ttl: 60000 } })
+  @ApiOperation({ summary: 'Assign trip to driver', description: 'Assigns a trip to a driver' })
+  @ApiResponse({ status: 200, description: 'Trip assigned successfully' })
+  @ApiResponse({ status: 400, description: 'Invalid request or driver not available' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 409, description: 'Driver already has an active trip' })
+  @ApiHeader({ name: 'idempotency-key', required: true, description: 'Idempotency key for request deduplication' })
   async assignTrip(@Body() assignTripDto: AssignTripDto) {
     try {
 

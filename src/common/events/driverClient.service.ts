@@ -13,9 +13,11 @@ import { ClientProxy, ClientProxyFactory, Transport } from '@nestjs/microservice
 import { LoggerService } from '../logger/logger.service';
 import { Queue } from '../constants';
 import { lastValueFrom } from 'rxjs';
+import { retry, catchError, timeout } from 'rxjs/operators';
+import { throwError } from 'rxjs';
 
 @Injectable()
-export class MatchingClientService implements OnModuleDestroy {
+export class DriverClientService implements OnModuleDestroy {
   private client: ClientProxy;
 
   constructor(private readonly logger: LoggerService) {
@@ -23,7 +25,7 @@ export class MatchingClientService implements OnModuleDestroy {
       transport: Transport.RMQ,
       options: {
         urls: [process.env.RABBITMQ_URL || 'amqp://localhost:5672'],
-        queue: Queue.MATCHING_SERVICE,
+        queue: Queue.DRIVER_SERVICE,
         queueOptions: {
           durable: false,
         },
@@ -36,20 +38,32 @@ export class MatchingClientService implements OnModuleDestroy {
     this.logger.log(`Sending command: ${cmd}`, 'API Gateway - sendCommand');
 
     try {
-      const response = await lastValueFrom(this.client.send({ cmd }, data));
+      const response = await lastValueFrom(
+        this.client.send({ cmd }, data).pipe(
+          timeout(10000), // 10 second timeout
+          retry({
+            count: 3,
+            delay: 1000, // Retry after 1 second
+          }),
+          catchError((error) => {
+            this.logger.error(
+              `Command failed after retries: ${cmd}`,
+              error.stack,
+              'API Gateway - sendCommand',
+            );
+            return throwError(() => error);
+          }),
+        ),
+      );
 
       this.logger.log(`Command executed successfully: ${cmd}`, 'API Gateway - sendCommand');
 
       return response;
     } catch (error) {
 
-      this.logger.error(
-        `Failed to execute command: ${cmd}. Error: ${error.message || JSON.stringify(error)}`,
-        error.stack,
-        'API Gateway - sendCommand',
-      );
+      this.logger.error(`Failed to execute command: ${cmd}`, error.stack, 'API Gateway - sendCommand');
 
-      // Handle RpcException from Matching Service microservice
+      // Handle RpcException from Driver Service microservice
       if (error.message && typeof error.message === 'object') {
         const rpcError = error.message;
         const statusCode = rpcError.statusCode || HttpStatus.INTERNAL_SERVER_ERROR;
@@ -70,11 +84,6 @@ export class MatchingClientService implements OnModuleDestroy {
         }
       }
 
-      // If error is a string or has a message property
-      if (typeof error.message === 'string') {
-        throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
-      }
-
       throw error;
     }
   }
@@ -83,6 +92,5 @@ export class MatchingClientService implements OnModuleDestroy {
     await this.client.close();
   }
 }
-
 
 
