@@ -13,9 +13,12 @@ import { GeoModule } from './modules/geo/geo.module';
 import { MatchingModule } from './modules/matching/matching.module';
 import { TripModule } from './modules/trip/trip.module';
 import { PaymentModule } from './modules/payment/payment.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { LoggerService } from './common/logger/logger.service';
 import { getThrottlerConfig } from './common/config/throttler.config';
 import { IdempotencyInterceptor } from './common/interceptors/idempotency.interceptor';
+import { RuntimeMetricsService } from './common/services/runtime-metrics.service';
+import { ObservabilityController } from './common/controllers/observability.controller';
 
 @Module({
   imports: [
@@ -62,11 +65,13 @@ import { IdempotencyInterceptor } from './common/interceptors/idempotency.interc
     MatchingModule,
     TripModule,
     PaymentModule,
+    AuthModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, ObservabilityController],
   providers: [
     AppService,
     LoggerService,
+    RuntimeMetricsService,
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,

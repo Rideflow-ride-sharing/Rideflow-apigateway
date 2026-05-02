@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsNumber, Min, IsIn } from 'class-validator';
+import { IsString, IsNotEmpty, IsNumber, Min, IsIn, IsOptional } from 'class-validator';
 
 export class CalculateFareDto {
   @IsString()
@@ -34,13 +34,28 @@ export class CalculateFareDto {
   @IsIn(['SEDAN', 'SUV', 'HATCHBACK', 'BIKE', 'AUTO'], { message: 'Vehicle type must be one of: SEDAN, SUV, HATCHBACK, BIKE, AUTO' })
   vehicleType: string;
 
+  @IsOptional()
   @IsNumber()
   @Min(0)
-  supply: number;
+  supply?: number;
 
+  @IsOptional()
   @IsNumber()
   @Min(0)
-  demand: number;
+  demand?: number;
+
+  @IsOptional()
+  @IsNumber()
+  pickupLatitude?: number;
+
+  @IsOptional()
+  @IsNumber()
+  pickupLongitude?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0.001)
+  metricsRadiusMeters?: number;
 }
 
 

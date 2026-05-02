@@ -26,6 +26,7 @@ export const commands = {
   START_TRIP: 'start_trip',
   END_TRIP: 'end_trip',
   CANCEL_TRIP: 'cancel_trip',
+  GET_TRIP: 'get_trip',
   // Payment commands
   CALCULATE_FARE: 'calculate_fare',
   INITIATE_PAYMENT: 'initiate_payment',

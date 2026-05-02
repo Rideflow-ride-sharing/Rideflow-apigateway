@@ -1,4 +1,13 @@
-import { IsString, IsNotEmpty, IsNumber, Min, Max, ValidateNested, Matches } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsNumber,
+  Min,
+  Max,
+  ValidateNested,
+  Matches,
+  IsOptional,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -44,6 +53,21 @@ export class CreateTripDto {
   @IsNotEmpty()
   @Matches(/^[a-zA-Z0-9_-]+$/, { message: 'Driver ID must contain only alphanumeric characters, hyphens, or underscores' })
   driverId: string;
+
+  @ApiProperty({ required: false, description: 'Pricing / surge city code', example: 'BLR' })
+  @IsOptional()
+  @IsString()
+  cityCode?: string;
+
+  @ApiProperty({ required: false, description: 'Surge / demand area id (align with matching requests)', example: 'KORAMANGALA' })
+  @IsOptional()
+  @IsString()
+  areaId?: string;
+
+  @ApiProperty({ required: false, description: 'Vehicle type for fare tables', example: 'SEDAN' })
+  @IsOptional()
+  @IsString()
+  vehicleType?: string;
 }
 
 

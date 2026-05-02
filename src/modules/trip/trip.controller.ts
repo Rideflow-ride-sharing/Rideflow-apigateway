@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Get, Param } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiHeader } from '@nestjs/swagger';
 import { TripClientService } from '../../common/events/tripClient.service';
@@ -15,6 +15,41 @@ export class TripController {
     private readonly tripClient: TripClientService,
     private readonly logger: LoggerService,
   ) {}
+
+  @Get(':tripId')
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
+  @ApiOperation({ summary: 'Get trip by ID', description: 'Retrieves trip details by tripId' })
+  @ApiResponse({ status: 200, description: 'Trip details retrieved successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Trip not found' })
+  async getTrip(@Param('tripId') tripId: string) {
+    try {
+
+      this.logger.log(
+        `Getting trip details: ${tripId}`,
+        'API Gateway - getTrip',
+      );
+
+      const response = await this.tripClient.sendCommand(commands.GET_TRIP, { tripId });
+
+      this.logger.log(
+        `Trip details fetched successfully: ${tripId}`,
+        'API Gateway - getTrip',
+      );
+
+      return response;
+    } catch (error) {
+
+      this.logger.error(
+        `Error in getting trip details: ${JSON.stringify(error)}`,
+        error.stack,
+        'API Gateway - getTrip',
+      );
+
+      throw error;
+    }
+  }
 
   @Post('create')
   @UseGuards(JwtAuthGuard)

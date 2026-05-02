@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsNumber, Min, Max } from 'class-validator';
+import { IsString, IsNotEmpty, IsNumber, Min, Max, IsOptional } from 'class-validator';
 
 export class RequestMatchDto {
   @IsString()
@@ -18,6 +18,18 @@ export class RequestMatchDto {
   @IsNumber()
   @Min(0.001)
   radiusInMeters: number;
+
+  @IsOptional()
+  @IsString()
+  areaId?: string;
+
+  @IsOptional()
+  @IsString()
+  cityCode?: string;
+
+  @IsOptional()
+  @IsString()
+  matchingMode?: 'sequential' | 'parallel';
 }
 
 
