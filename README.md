@@ -1,13 +1,10 @@
-# API Gateway
+# RideFlow — API Gateway
 
 ## Overview
-
-The API Gateway is the single entry point for all client requests in the Uber-like ride-sharing platform. It acts as a reverse proxy that routes requests to the appropriate microservices and handles cross-cutting concerns like authentication, rate limiting, and request validation.
+The API Gateway is the single entry point for all client requests in the RideFlow ride-hailing platform. It acts as a reverse proxy that routes requests to the appropriate microservices and handles cross-cutting concerns like authentication, rate limiting, and request validation.
 
 ## Role in the System
-
 The API Gateway serves as the **front door** of the entire platform, managing:
-
 - **Request Routing**: Directs incoming HTTP requests to the appropriate microservice
 - **Authentication & Authorization**: Validates JWT tokens and ensures only authorized users can access protected endpoints
 - **Rate Limiting**: Protects services from abuse by limiting the number of requests per user/IP
@@ -16,7 +13,6 @@ The API Gateway serves as the **front door** of the entire platform, managing:
 - **API Documentation**: Provides Swagger/OpenAPI documentation for all endpoints
 
 ## Key Responsibilities
-
 ### User Management
 - User registration and authentication
 - Driver signup and profile management
@@ -40,7 +36,6 @@ The API Gateway serves as the **front door** of the entire platform, managing:
 - Payment initiation and completion
 
 ## Service Interactions
-
 The API Gateway communicates with all microservices via RabbitMQ:
 - **IAM Service**: User authentication and management
 - **Driver Service**: Driver state management
@@ -50,11 +45,9 @@ The API Gateway communicates with all microservices via RabbitMQ:
 - **Payment Service**: Payment processing
 
 ## API Endpoints
-
 All endpoints are documented via Swagger UI at `/api` when the service is running.
 
 ## Environment Variables
-
 - `PORT`: HTTP server port (default: 3000)
 - `JWT_SECRET`: Secret key for JWT token signing
 - `JWT_EXPIRES_IN`: JWT token expiration time
@@ -64,7 +57,6 @@ All endpoints are documented via Swagger UI at `/api` when the service is runnin
 - `RATE_LIMIT_MAX`: Maximum requests per time window
 
 ## Health Check
-
 - `GET /health` - Basic health status
 - `GET /health/ready` - Readiness check
 - `GET /health/live` - Liveness check
