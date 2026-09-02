@@ -4,18 +4,19 @@ import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiHeader } from '@n
 import { DriverClientService } from '../../common/events/driverClient.service';
 import { LoggerService } from '../../common/logger/logger.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../../common/guards/roles.guard';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { commands } from '../../common/constants/commands';
 import {
   GoOnlineDto,
   GoOfflineDto,
-  AssignTripDto,
-  ReleaseTripDto,
   DriverIdParamDto,
 } from './dto';
 
 @ApiTags('Drivers')
 @ApiBearerAuth('JWT-auth')
 @Controller('drivers')
+@Roles('DRIVER')
 export class DriverController {
   constructor(
     private readonly driverClient: DriverClientService,
@@ -23,7 +24,7 @@ export class DriverController {
   ) {}
 
   @Post('go-online')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Throttle({ default: { limit: 10, ttl: 60000 } })
   @ApiOperation({ summary: 'Driver goes online', description: 'Marks a driver as online and available for trips' })
   @ApiResponse({ status: 200, description: 'Driver successfully went online' })
@@ -60,7 +61,7 @@ export class DriverController {
   }
 
   @Post('go-offline')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Throttle({ default: { limit: 10, ttl: 60000 } })
   @ApiOperation({ summary: 'Driver goes offline', description: 'Marks a driver as offline' })
   @ApiResponse({ status: 200, description: 'Driver successfully went offline' })
@@ -96,7 +97,7 @@ export class DriverController {
   }
 
   @Get(':driverId/status')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Throttle({ default: { limit: 30, ttl: 60000 } })
   @ApiOperation({ summary: 'Get driver status', description: 'Retrieves the current status of a driver' })
   @ApiResponse({ status: 200, description: 'Driver status retrieved successfully' })
@@ -132,71 +133,6 @@ export class DriverController {
     }
   }
 
-  @Post('assign-trip')
-  @UseGuards(JwtAuthGuard)
-  @Throttle({ strict: { limit: 5, ttl: 60000 } })
-  @ApiOperation({ summary: 'Assign trip to driver', description: 'Assigns a trip to a driver' })
-  @ApiResponse({ status: 200, description: 'Trip assigned successfully' })
-  @ApiResponse({ status: 400, description: 'Invalid request or driver not available' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 409, description: 'Driver already has an active trip' })
-  @ApiHeader({ name: 'idempotency-key', required: true, description: 'Idempotency key for request deduplication' })
-  async assignTrip(@Body() assignTripDto: AssignTripDto) {
-    try {
 
-      this.logger.log(
-        `Assigning trip request: ${JSON.stringify({ driverId: assignTripDto.driverId, tripId: assignTripDto.tripId })}`,
-        'API Gateway - assignTrip',
-      );
-
-      const response = await this.driverClient.sendCommand(commands.DRIVER_ASSIGN_TRIP, assignTripDto);
-
-      this.logger.log(
-        `Trip assigned successfully: ${assignTripDto.tripId} to driver ${assignTripDto.driverId}`,
-        'API Gateway - assignTrip',
-      );
-
-      return response;
-    } catch (error) {
-
-      this.logger.error(
-        `Error in assigning trip: ${JSON.stringify(error)}`,
-        error.stack,
-        'API Gateway - assignTrip',
-      );
-
-      throw error;
-    }
-  }
-
-  @Post('release-trip')
-  @UseGuards(JwtAuthGuard)
-  async releaseTrip(@Body() releaseTripDto: ReleaseTripDto) {
-    try {
-
-      this.logger.log(
-        `Releasing trip request: ${JSON.stringify({ driverId: releaseTripDto.driverId })}`,
-        'API Gateway - releaseTrip',
-      );
-
-      const response = await this.driverClient.sendCommand(commands.DRIVER_RELEASE_TRIP, releaseTripDto);
-
-      this.logger.log(
-        `Trip released successfully from driver ${releaseTripDto.driverId}`,
-        'API Gateway - releaseTrip',
-      );
-
-      return response;
-    } catch (error) {
-
-      this.logger.error(
-        `Error in releasing trip: ${JSON.stringify(error)}`,
-        error.stack,
-        'API Gateway - releaseTrip',
-      );
-
-      throw error;
-    }
-  }
 }
 

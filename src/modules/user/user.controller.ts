@@ -7,11 +7,12 @@ import { ErrorMessages } from '../../common/constants';
 import {
   RegisterUserDto,
   DriverSignupDto,
-  LoginDto,
   UpdateUserDto,
   UserIdParamDto,
 } from './dto';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 
+@ApiTags('Users')
 @Controller('users')
 export class UserController {
   constructor(
@@ -21,6 +22,10 @@ export class UserController {
 
   @Get('profile')
   @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Get current user profile', description: 'Returns the profile of the authenticated user' })
+  @ApiResponse({ status: 200, description: 'Profile retrieved successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async getProfile(@Request() req: any) {
     try {
 
@@ -49,6 +54,11 @@ export class UserController {
 
   @Get(':id')
   @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Get user by ID', description: 'Retrieves a user by their ID' })
+  @ApiResponse({ status: 200, description: 'User retrieved successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'User not found' })
   async findOne(@Param() params: UserIdParamDto) {
     try {
 
@@ -77,6 +87,10 @@ export class UserController {
 
   @Put(':id')
   @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Update user', description: 'Updates user details' })
+  @ApiResponse({ status: 200, description: 'User updated successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async update(@Param() params: UserIdParamDto, @Body() updateUserDto: UpdateUserDto) {
     try {
 
@@ -105,6 +119,10 @@ export class UserController {
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Delete user', description: 'Deletes a user account' })
+  @ApiResponse({ status: 200, description: 'User deleted successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async remove(@Param() params: UserIdParamDto) {
     try {
 
@@ -132,6 +150,9 @@ export class UserController {
   }
 
   @Post('register')
+  @ApiOperation({ summary: 'Register user', description: 'Registers a new user (rider)' })
+  @ApiResponse({ status: 201, description: 'User registered successfully' })
+  @ApiResponse({ status: 400, description: 'Invalid input' })
   async register(@Body() registerDto: RegisterUserDto) {
     try {
 
@@ -159,6 +180,9 @@ export class UserController {
   }
 
   @Post('driver/signup')
+  @ApiOperation({ summary: 'Driver signup', description: 'Registers a new driver' })
+  @ApiResponse({ status: 201, description: 'Driver registered successfully' })
+  @ApiResponse({ status: 400, description: 'Invalid input' })
   async driverSignup(@Body() signupDto: DriverSignupDto) {
     try {
 
@@ -185,31 +209,6 @@ export class UserController {
     }
   }
 
-  @Post('login')
-  async login(@Body() loginDto: LoginDto) {
-    try {
 
-      this.logger.log(
-        `User login request: ${JSON.stringify({ email: loginDto.email, password: '***' })}`,
-        'API Gateway - login',
-      );
-
-      const response = await this.iamClient.sendCommand(commands.LOGIN, loginDto);
-
-      this.logger.log(
-        `User logged in successfully: ${loginDto.email}`,
-        'API Gateway - login',
-      );
-
-      return response;
-    } catch (error) {
-      this.logger.error(
-        `Error in user login: ${JSON.stringify(error)}`,
-        'API Gateway - login',
-      );
-
-      throw error;
-    }
-  }
 }
 

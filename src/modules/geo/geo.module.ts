@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
-import { GeoController } from './geo.controller';
+import { GeoGateway } from './geo.gateway';
 import { LoggerService } from '../../common/logger/logger.service';
 import { EventsModule } from '../../common/events/events.module';
+import { JwtModule } from '@nestjs/jwt';
 
 @Module({
-  imports: [EventsModule],
-  controllers: [GeoController],
-  providers: [LoggerService],
+  imports: [EventsModule, JwtModule],
+  controllers: [],
+  providers: [LoggerService, GeoGateway],
 })
 export class GeoModule {}
 

@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, Length } from 'class-validator';
+import { IsString, IsNotEmpty } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class StartTripDto {
@@ -6,11 +6,5 @@ export class StartTripDto {
   @IsString()
   @IsNotEmpty()
   tripId: string;
-
-  @ApiProperty({ description: '6-digit OTP for passenger verification', example: '123456' })
-  @IsString()
-  @IsNotEmpty()
-  @Length(6, 6, { message: 'OTP must be exactly 6 digits' })
-  otp: string;
 }
 

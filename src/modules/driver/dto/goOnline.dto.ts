@@ -11,7 +11,7 @@ export class GoOnlineDto {
   @ApiProperty({ description: 'Vehicle type', enum: VehicleTypeArray, example: 'SEDAN' })
   @IsString()
   @IsNotEmpty()
-  @IsIn(VehicleTypeArray, { message: 'Vehicle type must be one of: SEDAN, SUV, HATCHBACK, BIKE, AUTO' })
+  @IsIn(VehicleTypeArray, { message: 'Vehicle type must be one of: CAR, BIKE, SEDAN' })
   vehicleType: string;
 }
 

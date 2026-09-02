@@ -34,7 +34,7 @@ export class DriverSignupDto {
 
   @IsString()
   @IsNotEmpty({ message: 'Vehicle type is required' })
-  @IsIn(['car', 'bike', 'auto'], { message: 'Vehicle type must be one of: car, bike, auto' })
+  @IsIn(['CAR', 'BIKE', 'SEDAN'], { message: 'Vehicle type must be one of: CAR, BIKE, SEDAN' })
   vehicleType: string;
 
   @IsString()

@@ -1,9 +1,7 @@
 export const VehicleType = {
-  SEDAN: 'SEDAN',
-  SUV: 'SUV',
-  HATCHBACK: 'HATCHBACK',
+  CAR: 'CAR',
   BIKE: 'BIKE',
-  AUTO: 'AUTO',
+  SEDAN: 'SEDAN',
 } as const;
 
 export type VehicleTypeType = typeof VehicleType[keyof typeof VehicleType];

@@ -1,10 +1,15 @@
-import { Controller, Post, Body, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Param } from '@nestjs/common';
 import { MatchingClientService } from '../../common/events/matchingClient.service';
 import { LoggerService } from '../../common/logger/logger.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../../common/guards/roles.guard';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { commands } from '../../common/constants/commands';
-import { RequestMatchDto, DriverResponseDto, FinalizeMatchDto } from './dto';
 
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+
+@ApiTags('Matching')
+@ApiBearerAuth('JWT-auth')
 @Controller('matching')
 export class MatchingController {
   constructor(
@@ -12,92 +17,39 @@ export class MatchingController {
     private readonly logger: LoggerService,
   ) {}
 
-  @Post('request')
-  @UseGuards(JwtAuthGuard)
-  async requestMatch(@Body() requestMatchDto: RequestMatchDto) {
+
+  @Post('offers/:offerId/accept')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('DRIVER')
+  @ApiOperation({ summary: 'Accept offer', description: 'Driver accepts a ride offer' })
+  @ApiResponse({ status: 200, description: 'Offer accepted successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async acceptOffer(@Param('offerId') offerId: string) {
     try {
-
-      this.logger.log(
-        `Requesting match: ${JSON.stringify({ rideRequestId: requestMatchDto.rideRequestId, latitude: requestMatchDto.latitude, longitude: requestMatchDto.longitude })}`,
-        'API Gateway - requestMatch',
-      );
-
-      const response = await this.matchingClient.sendCommand(commands.REQUEST_MATCH, requestMatchDto);
-
-      this.logger.log(
-        `Match request processed: ${response.data?.matchingId}`,
-        'API Gateway - requestMatch',
-      );
-
+      this.logger.log(`Accepting offer: ${offerId}`, 'API Gateway - acceptOffer');
+      const response = await this.matchingClient.sendCommand(commands.ACCEPT_OFFER, { offerId });
+      this.logger.log(`Offer accepted: ${offerId}`, 'API Gateway - acceptOffer');
       return response;
     } catch (error) {
-
-      this.logger.error(
-        `Error in match request: ${JSON.stringify(error)}`,
-        error.stack,
-        'API Gateway - requestMatch',
-      );
-
+      this.logger.error(`Error in accepting offer: ${JSON.stringify(error)}`, error.stack, 'API Gateway - acceptOffer');
       throw error;
     }
   }
 
-  @Post('driver-response')
-  @UseGuards(JwtAuthGuard)
-  async driverResponse(@Body() driverResponseDto: DriverResponseDto) {
+  @Post('offers/:offerId/reject')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('DRIVER')
+  @ApiOperation({ summary: 'Reject offer', description: 'Driver rejects a ride offer' })
+  @ApiResponse({ status: 200, description: 'Offer rejected successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async rejectOffer(@Param('offerId') offerId: string) {
     try {
-
-      this.logger.log(
-        `Driver response: ${JSON.stringify(driverResponseDto)}`,
-        'API Gateway - driverResponse',
-      );
-
-      const response = await this.matchingClient.sendCommand(commands.DRIVER_RESPONSE, driverResponseDto);
-
-      this.logger.log(
-        `Driver response processed: ${driverResponseDto.matchingId}`,
-        'API Gateway - driverResponse',
-      );
-
+      this.logger.log(`Rejecting offer: ${offerId}`, 'API Gateway - rejectOffer');
+      const response = await this.matchingClient.sendCommand(commands.REJECT_OFFER, { offerId });
+      this.logger.log(`Offer rejected: ${offerId}`, 'API Gateway - rejectOffer');
       return response;
     } catch (error) {
-
-      this.logger.error(
-        `Error in driver response: ${JSON.stringify(error)}`,
-        error.stack,
-        'API Gateway - driverResponse',
-      );
-
-      throw error;
-    }
-  }
-
-  @Post('finalize')
-  @UseGuards(JwtAuthGuard)
-  async finalizeMatch(@Body() finalizeMatchDto: FinalizeMatchDto) {
-    try {
-
-      this.logger.log(
-        `Finalizing match: ${finalizeMatchDto.matchingId}`,
-        'API Gateway - finalizeMatch',
-      );
-
-      const response = await this.matchingClient.sendCommand(commands.FINALIZE_MATCH, finalizeMatchDto);
-
-      this.logger.log(
-        `Match finalized: ${finalizeMatchDto.matchingId}`,
-        'API Gateway - finalizeMatch',
-      );
-
-      return response;
-    } catch (error) {
-
-      this.logger.error(
-        `Error in finalizing match: ${JSON.stringify(error)}`,
-        error.stack,
-        'API Gateway - finalizeMatch',
-      );
-
+      this.logger.error(`Error in rejecting offer: ${JSON.stringify(error)}`, error.stack, 'API Gateway - rejectOffer');
       throw error;
     }
   }

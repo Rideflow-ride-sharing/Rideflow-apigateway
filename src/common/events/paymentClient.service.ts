@@ -26,6 +26,10 @@ export class PaymentClientService implements OnModuleDestroy {
         queue: Queue.PAYMENT_SERVICE,
         queueOptions: {
           durable: false,
+          arguments: {
+            'x-dead-letter-exchange': process.env.RMQ_DLX_EXCHANGE || 'uber.dlx',
+            'x-dead-letter-routing-key': process.env.RMQ_DLX_PAYMENT_ROUTING_KEY || 'payment_service.dlq',
+          },
         },
       },
     });

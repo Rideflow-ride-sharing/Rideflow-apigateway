@@ -14,18 +14,23 @@ export class AuthController {
   ) {}
 
   @Post('login')
-  @ApiOperation({ summary: 'User login', description: 'Authenticates user and returns JWT token' })
+  @ApiOperation({
+    summary: 'User login',
+    description: 'Authenticates user and returns JWT token',
+  })
   @ApiResponse({ status: 200, description: 'Login successful' })
   @ApiResponse({ status: 400, description: 'Invalid credentials' })
   async login(@Body() loginDto: LoginDto) {
     try {
-
       this.logger.log(
         `Auth login request: ${JSON.stringify({ email: loginDto.email, password: '***' })}`,
         'API Gateway - authLogin',
       );
 
-      const response = await this.iamClient.sendCommand(commands.LOGIN, loginDto);
+      const response = await this.iamClient.sendCommand(
+        commands.LOGIN,
+        loginDto,
+      );
 
       this.logger.log(
         `Auth login successful: ${loginDto.email}`,
@@ -43,6 +48,3 @@ export class AuthController {
     }
   }
 }
-
-
-

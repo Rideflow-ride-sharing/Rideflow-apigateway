@@ -12,7 +12,6 @@ import { DriverModule } from './modules/driver/driver.module';
 import { GeoModule } from './modules/geo/geo.module';
 import { MatchingModule } from './modules/matching/matching.module';
 import { TripModule } from './modules/trip/trip.module';
-import { PaymentModule } from './modules/payment/payment.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { LoggerService } from './common/logger/logger.service';
 import { getThrottlerConfig } from './common/config/throttler.config';
@@ -30,9 +29,9 @@ import { ObservabilityController } from './common/controllers/observability.cont
       global: true,
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => {
-        const expiresIn = configService.get<string>('JWT_EXPIRES_IN') || '24h';
+        const expiresIn = configService.get<string>('JWT_EXPIRES_IN') ;
         return {
-          secret: configService.get<string>('JWT_SECRET') || 'your-secret-key',
+          secret: configService.get<string>('JWT_SECRET') ,
           signOptions: {
             expiresIn: expiresIn as any,
           },
@@ -48,7 +47,7 @@ import { ObservabilityController } from './common/controllers/observability.cont
       isGlobal: true,
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => {
-        const redisUrl = configService.get<string>('REDIS_URL') || 'redis://localhost:6379';
+        const redisUrl = configService.get<string>('REDIS_URL');
         const store = await redisStore({
           url: redisUrl,
         });
@@ -64,7 +63,6 @@ import { ObservabilityController } from './common/controllers/observability.cont
     GeoModule,
     MatchingModule,
     TripModule,
-    PaymentModule,
     AuthModule,
   ],
   controllers: [AppController, ObservabilityController],

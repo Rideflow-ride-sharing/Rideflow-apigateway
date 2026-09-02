@@ -137,7 +137,7 @@ export class CorrelationIdMiddleware implements NestMiddleware {
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
 const config = new DocumentBuilder()
-  .setTitle('Uber API')
+  .setTitle('Rideflow API')
   .setVersion('1.0')
   .build();
 const document = SwaggerModule.createDocument(app, config);

@@ -17,10 +17,13 @@ export const commands = {
   // Geo location commands
   UPDATE_DRIVER_LOCATION: 'update_driver_location',
   FIND_NEARBY_DRIVERS: 'find_nearby_drivers',
+  GET_DRIVER_LOCATION: 'get_driver_location',
   // Matching commands
-  REQUEST_MATCH: 'request_match',
-  DRIVER_RESPONSE: 'driver_response',
-  FINALIZE_MATCH: 'finalize_match',
+  REQUEST_MATCH: 'matching.request',
+  DRIVER_RESPONSE: 'matching.driver_response',
+  FINALIZE_MATCH: 'matching.finalize',
+  ACCEPT_OFFER: 'matching.accept_offer',
+  REJECT_OFFER: 'matching.reject_offer',
   // Trip commands
   CREATE_TRIP: 'create_trip',
   START_TRIP: 'start_trip',

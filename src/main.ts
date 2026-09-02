@@ -1,11 +1,11 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { randomUUID } from 'crypto';
 import { AppModule } from './app.module';
 import { LoggerService } from './common/logger/logger.service';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { RuntimeMetricsService } from './common/services/runtime-metrics.service';
+import { requestTrackingMiddleware } from './common/middleware/request-tracking.middleware';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -17,35 +17,7 @@ async function bootstrap() {
   app.useLogger(logger);
 
   // Correlation-id + replay-window guard + request latency metrics
-  app.use((req: any, res: any, next: any) => {
-    const start = Date.now();
-    const correlationId = req.headers['x-correlation-id'] || randomUUID();
-    res.setHeader('x-correlation-id', correlationId);
-    req.correlationId = correlationId;
-
-    const mutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
-    const timestampHeader = req.headers['x-request-timestamp'];
-    if (mutation && timestampHeader) {
-      const ts = Number(timestampHeader);
-      const skewMs = Number(process.env.REQUEST_TIMESTAMP_SKEW_MS || 300000); // 5 mins
-      if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > skewMs) {
-        return res.status(400).json({
-          message: 'Request timestamp outside allowed replay window',
-          correlationId,
-        });
-      }
-    }
-
-    res.on('finish', () => {
-      runtimeMetrics.recordRequest(
-        req.method,
-        req.route?.path || req.path || 'unknown',
-        res.statusCode,
-        Date.now() - start,
-      );
-    });
-    next();
-  });
+  app.use(requestTrackingMiddleware(runtimeMetrics));
 
   // CORS configuration - enable early and allow all origins in development
   const isDevelopment = process.env.NODE_ENV !== 'production';
@@ -63,7 +35,7 @@ async function bootstrap() {
 
   // Swagger/OpenAPI Documentation
   const config = new DocumentBuilder()
-    .setTitle('Uber Backend API')
+    .setTitle('Rideflow Backend API')
     .setDescription('Uber-like ride-sharing platform API documentation')
     .setVersion('1.0')
     .addBearerAuth(
@@ -86,13 +58,13 @@ async function bootstrap() {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api', app, document, {
+  SwaggerModule.setup('docs', app, document, {
     swaggerOptions: {
       persistAuthorization: true,
     },
   });
 
-  logger.log('Swagger documentation available at /api', 'API Gateway - bootstrap');
+  logger.log('Swagger documentation available at /docs', 'API Gateway - bootstrap');
 
   // Apply validation pipe globally
   app.useGlobalPipes(
@@ -110,6 +82,6 @@ async function bootstrap() {
   await app.listen(port);
 
   logger.log(`Application is running on: ${await app.getUrl()}`, 'API Gateway - bootstrap');
-  logger.log(`Swagger UI available at: ${await app.getUrl()}/api`, 'API Gateway - bootstrap');
+  logger.log(`Swagger UI available at: ${await app.getUrl()}/docs`, 'API Gateway - bootstrap');
 }
 bootstrap();

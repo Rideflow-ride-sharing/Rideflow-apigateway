@@ -26,6 +26,10 @@ export class TripClientService implements OnModuleDestroy {
         queue: Queue.TRIP_SERVICE,
         queueOptions: {
           durable: false,
+          arguments: {
+            'x-dead-letter-exchange': process.env.RMQ_DLX_EXCHANGE || 'uber.dlx',
+            'x-dead-letter-routing-key': process.env.RMQ_DLX_TRIP_ROUTING_KEY || 'trip_service.dlq',
+          },
         },
       },
     });
